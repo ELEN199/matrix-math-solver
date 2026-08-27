@@ -52,61 +52,10 @@
             border-left: 5px solid #667eea;
         }
 
-        .input-mode-toggle {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            border-bottom: 2px solid #ddd;
-            padding-bottom: 15px;
-        }
-
-        .input-mode-toggle button {
-            padding: 10px 20px;
-            background: #e0e0e0;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
-
-        .input-mode-toggle button.active {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-
-        .matrices-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-bottom: 25px;
-        }
-
-        @media (max-width: 768px) {
-            .matrices-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
         .matrix-section h3 {
             color: #333;
             margin-bottom: 15px;
             font-size: 1.2em;
-        }
-
-        .matrix-input {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        .equation-section {
-            display: none;
-        }
-
-        .equation-section.show {
-            display: block;
         }
 
         .equation-input {
@@ -123,7 +72,7 @@
             font-size: 0.95em;
             font-family: 'Courier New', monospace;
             resize: vertical;
-            min-height: 80px;
+            min-height: 120px;
             transition: border-color 0.3s ease;
         }
 
@@ -131,42 +80,6 @@
             outline: none;
             border-color: #667eea;
             box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
-        }
-
-        input[type="number"],
-        input[type="text"] {
-            width: 100%;
-            padding: 10px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            font-size: 0.95em;
-            transition: border-color 0.3s ease;
-        }
-
-        input[type="number"]:focus,
-        input[type="text"]:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
-        }
-
-        .initial-guess-section {
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            border: 2px solid #ddd;
-        }
-
-        .initial-guess-section h4 {
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 1em;
-        }
-
-        .vector-input {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 10px;
         }
 
         .button-group {
@@ -324,16 +237,6 @@
             line-height: 1.8;
         }
 
-        .auto-guess-note {
-            background: #fff3cd;
-            border-left: 5px solid #ffc107;
-            padding: 10px;
-            border-radius: 5px;
-            margin-top: 10px;
-            color: #856404;
-            font-size: 0.9em;
-        }
-
         .rearranged-equations {
             background: #e7f3ff;
             border-left: 5px solid #2196F3;
@@ -343,8 +246,13 @@
             color: #0c5aa0;
             font-size: 0.9em;
             font-family: 'Courier New', monospace;
-            max-height: 150px;
+            max-height: 200px;
             overflow-y: auto;
+        }
+
+        .rearranged-equations div {
+            margin-bottom: 8px;
+            line-height: 1.5;
         }
     </style>
 </head>
@@ -354,18 +262,16 @@
         <p class="subtitle">Gauss-Seidel Iterative Method (Up to 10 Iterations)</p>
 
         <div class="info-box">
-            <strong>Instructions:</strong> Enter ONE equation with x, y, z variables to solve using the Gauss-Seidel iterative method.
+            <strong>Instructions:</strong> Enter THREE linear equations with x, y, z variables.
             <div style="margin-top: 10px; font-size: 0.9em;">
-                <strong>Input Format:</strong> Enter a single equation like <code>2x+4y+z=9</code>
+                <strong>Input Format:</strong> One equation per line
+                <br/>Example:
+                <br/><code>2x+4y+z=9</code>
+                <br/><code>3x-y+2z=8</code>
+                <br/><code>x+y+3z=13</code>
             </div>
             <div style="margin-top: 5px; font-size: 0.9em;">
-                <strong>How it works:</strong> The equation is automatically rearranged into three iterative forms:
-                <br/>x = (9 - 4y - z) / 2
-                <br/>y = (9 - 2x - z) / 4
-                <br/>z = 9 - 2x - 4y
-            </div>
-            <div style="margin-top: 5px; font-size: 0.9em;">
-                <strong>Initial Guess:</strong> Automatically set to (0, 0, 0)
+                <strong>How it works:</strong> Each equation is automatically rearranged to solve for x, y, z respectively using the Gauss-Seidel method with initial guess (0, 0, 0).
             </div>
         </div>
 
@@ -374,13 +280,11 @@
 
         <div class="input-section">
             <div class="matrix-section">
-                <h3>📝 Enter Single Equation</h3>
+                <h3>📝 Enter Three Equations</h3>
                 <div class="equation-input">
-                    <label>Example: <code>2x+4y+z=9</code></label>
-                    <textarea id="equationInput" placeholder="2x+4y+z=9">2x+4y+z=9</textarea>
-                    <div class="auto-guess-note">
-                        ✓ Automatically rearranges to solve for x, y, z iteratively
-                    </div>
+                    <textarea id="equationsInput" placeholder="2x+4y+z=9&#10;3x-y+2z=8&#10;x+y+3z=13">2x+4y+z=9
+3x-y+2z=8
+x+y+3z=13</textarea>
                 </div>
                 <div class="rearranged-equations" id="rearrangedDisplay" style="display:none;">
                     <strong>Generated Iterative Equations:</strong>
@@ -419,78 +323,88 @@
                 <p style="margin-top: 15px;"><strong>Number of Iterations:</strong> <span id="iterationCount"></span></p>
                 <p><strong>Final Error:</strong> <span id="finalError"></span></p>
                 <p><strong>Convergence Status:</strong> <span id="convergenceStatus"></span></p>
-                <p><strong>Verification (Ax - b):</strong> <span id="residual"></span></p>
             </div>
         </div>
     </div>
 
     <script>
-        function parseEquation(equationText) {
-            const trimmed = equationText.trim();
-            const [leftSide, rightSide] = trimmed.split('=');
+        function parseEquations(equationsText) {
+            const lines = equationsText.trim().split('\n').filter(line => line.trim());
             
-            if (!rightSide) {
-                throw new Error('Missing "=" sign. Format: 2x+4y+z=9');
+            if (lines.length !== 3) {
+                throw new Error('Please enter exactly 3 equations');
             }
 
-            const constant = parseFloat(rightSide.trim());
-            if (isNaN(constant)) {
-                throw new Error('Right side must be a number');
-            }
-
+            const A = Array(3).fill(null).map(() => Array(3).fill(0));
+            const b = Array(3).fill(0);
             const variables = ['x', 'y', 'z'];
-            const coefficients = {};
 
-            // Parse left side
-            const leftTrim = leftSide.replace(/\s/g, '');
-            
-            for (let i = 0; i < 3; i++) {
-                const varPattern = new RegExp(`([+-]?\\d*\\.?\\d*)${variables[i]}`, 'g');
-                let match;
-                let coef = 0;
-
-                while ((match = varPattern.exec(leftTrim)) !== null) {
-                    let c = match[1];
-                    if (c === '' || c === '+') c = '1';
-                    else if (c === '-') c = '-1';
-                    coef = parseFloat(c);
+            lines.forEach((line, i) => {
+                const [leftSide, rightSide] = line.split('=');
+                
+                if (!rightSide) {
+                    throw new Error(`Equation ${i + 1}: Missing '=' sign`);
                 }
 
-                coefficients[variables[i]] = coef;
-            }
+                try {
+                    b[i] = parseFloat(rightSide.trim());
+                    if (isNaN(b[i])) {
+                        throw new Error(`Equation ${i + 1}: Right side must be a number`);
+                    }
+                } catch (e) {
+                    throw new Error(`Equation ${i + 1}: ${e.message}`);
+                }
 
-            if (coefficients.x === 0 && coefficients.y === 0 && coefficients.z === 0) {
-                throw new Error('Equation must contain at least one variable (x, y, or z)');
-            }
+                // Parse left side
+                const leftTrim = leftSide.replace(/\s/g, '');
+                
+                for (let j = 0; j < 3; j++) {
+                    const varPattern = new RegExp(`([+-]?\\d*\\.?\\d*)${variables[j]}`, 'g');
+                    let match;
+                    let found = false;
 
-            return { coefficients, constant };
+                    while ((match = varPattern.exec(leftTrim)) !== null) {
+                        let coef = match[1];
+                        
+                        if (coef === '' || coef === '+') {
+                            coef = '1';
+                        } else if (coef === '-') {
+                            coef = '-1';
+                        }
+
+                        A[i][j] = parseFloat(coef);
+                        found = true;
+                    }
+
+                    if (!found) {
+                        A[i][j] = 0;
+                    }
+                }
+            });
+
+            return { A, b };
         }
 
-        function generateIterativeForms(coefficients, constant) {
-            const { x: cx, y: cy, z: cz } = coefficients;
+        function generateIterativeForms(A, b) {
             const forms = [];
-
-            // Generate form for each variable
-            const vars = ['x', 'y', 'z'];
-            const coefs = [cx, cy, cz];
+            const variables = ['x', 'y', 'z'];
 
             for (let i = 0; i < 3; i++) {
-                if (Math.abs(coefs[i]) < 1e-10) {
-                    throw new Error(`Cannot solve for ${vars[i]} - coefficient is zero. Equation must have all three variables with non-zero coefficients.`);
+                if (Math.abs(A[i][i]) < 1e-10) {
+                    throw new Error(`Cannot solve for ${variables[i]} - coefficient is zero. Make sure equation ${i + 1} has a non-zero coefficient for ${variables[i]}.`);
                 }
 
-                let rhs = constant;
-                let form = `${vars[i]} = (${constant}`;
+                let form = `${variables[i]} = (${b[i].toFixed(2)}`;
 
                 // Subtract other variables
                 for (let j = 0; j < 3; j++) {
-                    if (i !== j && Math.abs(coefs[j]) > 1e-10) {
-                        const sign = coefs[j] > 0 ? ' - ' : ' + ';
-                        form += `${sign}${Math.abs(coefs[j]).toFixed(2)}${vars[j]}`;
+                    if (i !== j && Math.abs(A[i][j]) > 1e-10) {
+                        const sign = A[i][j] > 0 ? ' - ' : ' + ';
+                        form += `${sign}${Math.abs(A[i][j]).toFixed(2)}${variables[j]}`;
                     }
                 }
 
-                form += `) / ${coefs[i].toFixed(2)}`;
+                form += `) / ${A[i][i].toFixed(2)}`;
                 forms.push(form);
             }
 
@@ -504,19 +418,19 @@
             successDiv.style.display = 'none';
 
             try {
-                const equationText = document.getElementById('equationInput').value;
-                const parsed = parseEquation(equationText);
-                const { coefficients, constant } = parsed;
+                const equationsText = document.getElementById('equationsInput').value;
+                const parsed = parseEquations(equationsText);
+                const { A, b } = parsed;
 
                 // Generate iterative forms for display
-                const forms = generateIterativeForms(coefficients, constant);
+                const forms = generateIterativeForms(A, b);
                 const rearrangedDiv = document.getElementById('rearrangedDisplay');
                 const rearrangedEquations = document.getElementById('rearrangedEquations');
                 rearrangedEquations.innerHTML = forms.map(f => `<div>${f}</div>`).join('');
                 rearrangedDiv.style.display = 'block';
 
-                // Initial guess
-                let x = 0, y = 0, z = 0;
+                // Initial guess (0, 0, 0)
+                let x = [0, 0, 0];
 
                 // Perform Gauss-Seidel iterations
                 const iterations = [];
@@ -525,26 +439,30 @@
                 let converged = false;
 
                 for (let n = 0; n < maxIterations; n++) {
-                    const x_prev = x, y_prev = y, z_prev = z;
+                    const x_prev = [...x];
 
-                    // Gauss-Seidel update - solve for each variable
-                    x = (constant - coefficients.y * y - coefficients.z * z) / coefficients.x;
-                    y = (constant - coefficients.x * x - coefficients.z * z) / coefficients.y;
-                    z = (constant - coefficients.x * x - coefficients.y * y) / coefficients.z;
+                    // Gauss-Seidel update
+                    for (let i = 0; i < 3; i++) {
+                        let sum = b[i];
+                        for (let j = 0; j < 3; j++) {
+                            if (i !== j) {
+                                sum -= A[i][j] * x[j];
+                            }
+                        }
+                        x[i] = sum / A[i][i];
+                    }
 
                     // Calculate error
                     const error = Math.sqrt(
-                        Math.pow(x - x_prev, 2) + 
-                        Math.pow(y - y_prev, 2) + 
-                        Math.pow(z - z_prev, 2)
+                        Math.pow(x[0] - x_prev[0], 2) + 
+                        Math.pow(x[1] - x_prev[1], 2) + 
+                        Math.pow(x[2] - x_prev[2], 2)
                     );
 
                     const isConverged = error < tolerance && n > 0;
                     iterations.push({
                         iteration: n,
-                        x: x,
-                        y: y,
-                        z: z,
+                        x: [...x],
                         error: error,
                         converged: isConverged
                     });
@@ -554,16 +472,8 @@
                     }
                 }
 
-                // Calculate residual (verification)
-                const residual = Math.abs(
-                    coefficients.x * x + 
-                    coefficients.y * y + 
-                    coefficients.z * z - 
-                    constant
-                );
-
                 // Display results
-                displayResults(iterations, converged, x, y, z, residual);
+                displayResults(iterations, converged, x);
                 successDiv.textContent = '✓ Calculation completed successfully!';
                 successDiv.style.display = 'block';
             } catch (error) {
@@ -571,7 +481,7 @@
             }
         }
 
-        function displayResults(iterations, converged, finalX, finalY, finalZ, residual) {
+        function displayResults(iterations, converged, finalX) {
             const tableBody = document.getElementById('tableBody');
             tableBody.innerHTML = '';
 
@@ -582,9 +492,9 @@
 
                 row.innerHTML = `
                     <td class="iteration-num">${iter.iteration}</td>
-                    <td>${iter.x.toFixed(8)}</td>
-                    <td>${iter.y.toFixed(8)}</td>
-                    <td>${iter.z.toFixed(8)}</td>
+                    <td>${iter.x[0].toFixed(8)}</td>
+                    <td>${iter.x[1].toFixed(8)}</td>
+                    <td>${iter.x[2].toFixed(8)}</td>
                     <td>${iter.error.toFixed(10)}</td>
                     <td style="color: ${statusColor}; font-weight: bold;">${statusText}</td>
                 `;
@@ -593,11 +503,10 @@
 
             const finalIter = iterations[iterations.length - 1];
             document.getElementById('finalResult').textContent = 
-                `x = ${finalX.toFixed(10)}\ny = ${finalY.toFixed(10)}\nz = ${finalZ.toFixed(10)}`;
+                `x = ${finalX[0].toFixed(10)}\ny = ${finalX[1].toFixed(10)}\nz = ${finalX[2].toFixed(10)}`;
             document.getElementById('iterationCount').textContent = iterations.length;
             document.getElementById('finalError').textContent = finalIter.error.toFixed(10);
             document.getElementById('convergenceStatus').textContent = converged ? '✓ Converged' : '⊗ Did not converge within 10 iterations';
-            document.getElementById('residual').textContent = residual.toFixed(10);
 
             document.getElementById('resultsSection').classList.add('show');
         }
@@ -610,14 +519,14 @@
         }
 
         function resetForm() {
-            document.getElementById('equationInput').value = '2x+4y+z=9';
+            document.getElementById('equationsInput').value = '2x+4y+z=9\n3x-y+2z=8\nx+y+3z=13';
             document.getElementById('resultsSection').classList.remove('show');
             document.getElementById('errorMessage').style.display = 'none';
             document.getElementById('successMessage').style.display = 'none';
             document.getElementById('rearrangedDisplay').style.display = 'none';
         }
 
-        // Allow Enter key to solve
+        // Allow Ctrl+Enter to solve
         document.addEventListener('keypress', function(e) {
             if (e.key === 'Enter' && e.ctrlKey) {
                 solve();
