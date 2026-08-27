@@ -392,9 +392,10 @@
                 return;
             }
 
-            // Check for singular matrix (diagonal elements)
-            if (A[0][0] === 0 || A[1][1] === 0 || A[2][2] === 0) {
-                showError('Matrix has zero diagonal elements. Gauss-Seidel method may not converge.');
+            // Check for singular matrix (diagonal elements must be non-zero and not too small)
+            const epsilon = 1e-10;
+            if (Math.abs(A[0][0]) < epsilon || Math.abs(A[1][1]) < epsilon || Math.abs(A[2][2]) < epsilon) {
+                showError('Matrix has zero or near-zero diagonal elements. Gauss-Seidel method may not converge.');
                 return;
             }
 
@@ -425,14 +426,15 @@
                     Math.pow(x[2] - x_prev[2], 2)
                 );
 
+                const isConverged = error < tolerance && n > 0;
                 iterations.push({
                     iteration: n,
                     x: [...x],
                     error: error,
-                    converged: error < tolerance && n > 0
+                    converged: isConverged
                 });
 
-                if (n > 0 && error < tolerance) {
+                if (isConverged) {
                     converged = true;
                 }
             }
