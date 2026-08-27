@@ -322,17 +322,30 @@
             text-align: center;
             white-space: pre;
         }
+
+        .auto-guess-note {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            color: #856404;
+            font-size: 0.9em;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>🔢 3x3 Matrix Math Solver</h1>
-        <p class="subtitle">Gauss-Seidel Iterative Method (Up to 20 Iterations)</p>
+        <p class="subtitle">Gauss-Seidel Iterative Method (Up to 10 Iterations)</p>
 
         <div class="info-box">
-            <strong>Instructions:</strong> Enter a 3x3 system of linear equations and initial guess to solve using the Gauss-Seidel iterative method.
+            <strong>Instructions:</strong> Enter a 3x3 system of linear equations to solve using the Gauss-Seidel iterative method.
             <div style="margin-top: 10px; font-size: 0.9em;">
                 <strong>Equation Format:</strong> Enter equations like <code>2x+4y+z=9</code> (one per line, 3 equations total)
+            </div>
+            <div style="margin-top: 5px; font-size: 0.9em;">
+                <strong>Initial Guess:</strong> Automatically set to (0, 0, 0) for all equations.
             </div>
         </div>
 
@@ -354,15 +367,9 @@
                         <textarea id="equationsText" placeholder="2x+4y+z=9&#10;3x-y+2z=8&#10;x+y+3z=13">2x+4y+z=9
 3x-y+2z=8
 x+y+3z=13</textarea>
-                    </div>
-                </div>
-
-                <div class="matrix-section">
-                    <h3>Initial Guess x₀</h3>
-                    <div class="vector-input">
-                        <input type="number" id="eq_x0_1" placeholder="x₁₀" step="0.01" value="0">
-                        <input type="number" id="eq_x0_2" placeholder="x₂₀" step="0.01" value="0">
-                        <input type="number" id="eq_x0_3" placeholder="x₃₀" step="0.01" value="0">
+                        <div class="auto-guess-note">
+                            ✓ Initial guess will be automatically set to (0, 0, 0)
+                        </div>
                     </div>
                 </div>
             </div>
@@ -398,11 +405,11 @@ x+y+3z=13</textarea>
                         </div>
 
                         <div class="initial-guess-section" style="margin-top: 25px;">
-                            <h4>Initial Guess x₀</h4>
-                            <div class="vector-input">
-                                <input type="number" id="x0_1" placeholder="x₁₀" step="0.01" value="0">
-                                <input type="number" id="x0_2" placeholder="x₂₀" step="0.01" value="0">
-                                <input type="number" id="x0_3" placeholder="x₃₀" step="0.01" value="0">
+                            <h4>Initial Guess x₀ (Auto-set to 0, 0, 0)</h4>
+                            <div class="vector-input" style="opacity: 0.6; pointer-events: none;">
+                                <input type="number" id="x0_1" placeholder="x₁₀" step="0.01" value="0" disabled>
+                                <input type="number" id="x0_2" placeholder="x₂₀" step="0.01" value="0" disabled>
+                                <input type="number" id="x0_3" placeholder="x₃₀" step="0.01" value="0" disabled>
                             </div>
                         </div>
                     </div>
@@ -410,7 +417,7 @@ x+y+3z=13</textarea>
             </div>
 
             <div class="button-group">
-                <button class="solve-btn" onclick="solve()">Solve (20 Iterations)</button>
+                <button class="solve-btn" onclick="solve()">Solve (10 Iterations)</button>
                 <button class="reset-btn" onclick="resetForm()">Reset</button>
             </div>
         </div>
@@ -531,18 +538,14 @@ x+y+3z=13</textarea>
             successDiv.style.display = 'none';
 
             try {
-                let A, b, x;
+                let A, b;
+                const x = [0, 0, 0]; // Auto-set initial guess to (0, 0, 0)
 
                 if (currentInputMode === 'equation') {
                     const equationText = document.getElementById('equationsText').value;
                     const parsed = parseEquations(equationText);
                     A = parsed.A;
                     b = parsed.b;
-                    x = [
-                        parseFloat(document.getElementById('eq_x0_1').value),
-                        parseFloat(document.getElementById('eq_x0_2').value),
-                        parseFloat(document.getElementById('eq_x0_3').value)
-                    ];
                 } else {
                     A = [
                         [parseFloat(document.getElementById('a11').value), parseFloat(document.getElementById('a12').value), parseFloat(document.getElementById('a13').value)],
@@ -554,15 +557,10 @@ x+y+3z=13</textarea>
                         parseFloat(document.getElementById('b2').value),
                         parseFloat(document.getElementById('b3').value)
                     ];
-                    x = [
-                        parseFloat(document.getElementById('x0_1').value),
-                        parseFloat(document.getElementById('x0_2').value),
-                        parseFloat(document.getElementById('x0_3').value)
-                    ];
                 }
 
                 // Validation
-                if (!A.every(row => row.every(val => !isNaN(val))) || !b.every(val => !isNaN(val)) || !x.every(val => !isNaN(val))) {
+                if (!A.every(row => row.every(val => !isNaN(val))) || !b.every(val => !isNaN(val))) {
                     showError('Please enter valid numbers for all fields');
                     return;
                 }
@@ -576,7 +574,7 @@ x+y+3z=13</textarea>
 
                 // Perform Gauss-Seidel iterations
                 const iterations = [];
-                const maxIterations = 20;
+                const maxIterations = 10;
                 const tolerance = 1e-6;
                 let converged = false;
 
@@ -642,8 +640,8 @@ x+y+3z=13</textarea>
 
             iterations.forEach(iter => {
                 const row = document.createElement('tr');
-                const statusText = iter.converged ? '✓ Converged' : (iter.iteration === 19 ? '⊗ Max iterations' : '→ Continue');
-                const statusColor = iter.converged ? '#3c3' : (iter.iteration === 19 ? '#f93' : '#999');
+                const statusText = iter.converged ? '✓ Converged' : (iter.iteration === 9 ? '⊗ Max iterations' : '→ Continue');
+                const statusColor = iter.converged ? '#3c3' : (iter.iteration === 9 ? '#f93' : '#999');
 
                 row.innerHTML = `
                     <td class="iteration-num">${iter.iteration}</td>
@@ -661,7 +659,7 @@ x+y+3z=13</textarea>
                 `x = ${finalX[0].toFixed(10)}\ny = ${finalX[1].toFixed(10)}\nz = ${finalX[2].toFixed(10)}`;
             document.getElementById('iterationCount').textContent = iterations.length;
             document.getElementById('finalError').textContent = finalIter.error.toFixed(10);
-            document.getElementById('convergenceStatus').textContent = converged ? '✓ Converged' : '⊗ Did not converge within 20 iterations';
+            document.getElementById('convergenceStatus').textContent = converged ? '✓ Converged' : '⊗ Did not converge within 10 iterations';
             document.getElementById('residual').textContent = residual.toFixed(10);
 
             document.getElementById('resultsSection').classList.add('show');
@@ -676,9 +674,6 @@ x+y+3z=13</textarea>
         function resetForm() {
             if (currentInputMode === 'equation') {
                 document.getElementById('equationsText').value = '2x+4y+z=9\n3x-y+2z=8\nx+y+3z=13';
-                document.getElementById('eq_x0_1').value = '0';
-                document.getElementById('eq_x0_2').value = '0';
-                document.getElementById('eq_x0_3').value = '0';
             } else {
                 // Reset matrix A
                 document.getElementById('a11').value = '10';
@@ -695,11 +690,6 @@ x+y+3z=13</textarea>
                 document.getElementById('b1').value = '12';
                 document.getElementById('b2').value = '12';
                 document.getElementById('b3').value = '12';
-
-                // Reset initial guess
-                document.getElementById('x0_1').value = '0';
-                document.getElementById('x0_2').value = '0';
-                document.getElementById('x0_3').value = '0';
             }
 
             document.getElementById('resultsSection').classList.remove('show');
