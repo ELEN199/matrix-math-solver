@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Math Solver - Iterative Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1em;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1em;
+        }
+
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .input-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .solve-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .solve-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .reset-btn {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .reset-btn:hover {
+            background: #d0d0d0;
+        }
+
+        .results-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            text-align: center;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            font-size: 0.95em;
+        }
+
+        tbody tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+
+        .iteration-num {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 5px solid #c33;
+        }
+
+        .success-message {
+            background: #efe;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 5px solid #3c3;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 5px solid #2196F3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #0c5aa0;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .formula-note {
+            margin-top: 15px;
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔢 Matrix Math Solver</h1>
+        <p class="subtitle">Iterative Calculation Tool (Up to 10 Iterations)</p>
+
+        <div class="info-box">
+            <strong>Instructions:</strong> Enter coefficients a, b, c and an initial guess (x₀) to solve the equation ax² + bx + c = 0 using iterative methods.
+            <div class="formula-note">Formula: x_{n+1} = (c - a·x_n²) / b</div>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage"></div>
+
+        <div class="input-section">
+            <div class="input-row">
+                <div class="form-group">
+                    <label for="coeffA">Coefficient a:</label>
+                    <input type="number" id="coeffA" placeholder="e.g., 1" step="0.01" value="1">
+                </div>
+                <div class="form-group">
+                    <label for="coeffB">Coefficient b:</label>
+                    <input type="number" id="coeffB" placeholder="e.g., -5" step="0.01" value="-5">
+                </div>
+                <div class="form-group">
+                    <label for="coeffC">Coefficient c:</label>
+                    <input type="number" id="coeffC" placeholder="e.g., 6" step="0.01" value="6">
+                </div>
+                <div class="form-group">
+                    <label for="initialGuess">Initial Guess (x₀):</label>
+                    <input type="number" id="initialGuess" placeholder="e.g., 2" step="0.01" value="2">
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="solve-btn" onclick="solveMatrix()">Solve (10 Iterations)</button>
+                <button class="reset-btn" onclick="resetForm()">Reset</button>
+            </div>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <h2>Iteration Results</h2>
+            <div class="table-wrapper">
+                <table id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th>Iteration (n)</th>
+                            <th>x_n Value</th>
+                            <th>f(x_n) = ax² + bx + c</th>
+                            <th>Error |x_n - x_{n-1}|</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top: 20px; padding: 15px; background: #f0f0f0; border-radius: 8px;">
+                <p><strong>Final Result:</strong> <span id="finalResult"></span></p>
+                <p><strong>Number of Iterations:</strong> <span id="iterationCount"></span></p>
+                <p><strong>Convergence Status:</strong> <span id="convergenceStatus"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function solveMatrix() {
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+
+            // Get input values
+            const a = parseFloat(document.getElementById('coeffA').value);
+            const b = parseFloat(document.getElementById('coeffB').value);
+            const c = parseFloat(document.getElementById('coeffC').value);
+            let x = parseFloat(document.getElementById('initialGuess').value);
+
+            // Validation
+            if (isNaN(a) || isNaN(b) || isNaN(c) || isNaN(x)) {
+                showError('Please enter valid numbers for all fields');
+                return;
+            }
+
+            if (b === 0) {
+                showError('Coefficient b cannot be zero (division by zero)');
+                return;
+            }
+
+            if (a === 0 && b === 0) {
+                showError('Both a and b cannot be zero');
+                return;
+            }
+
+            // Perform iterations
+            const iterations = [];
+            let prevX = x;
+            const maxIterations = 10;
+            const tolerance = 1e-6;
+            let converged = false;
+
+            for (let i = 0; i < maxIterations; i++) {
+                const fx = a * x * x + b * x + c;
+                const error = i === 0 ? 0 : Math.abs(x - prevX);
+
+                iterations.push({
+                    iteration: i,
+                    x: x,
+                    fx: fx,
+                    error: error,
+                    converged: error < tolerance && i > 0
+                });
+
+                if (i > 0 && error < tolerance) {
+                    converged = true;
+                }
+
+                prevX = x;
+                // Iterative formula: x_{n+1} = (c - a*x_n^2) / b
+                x = (c - a * x * x) / b;
+            }
+
+            // Display results
+            displayResults(iterations, converged);
+            successDiv.textContent = '✓ Calculation completed successfully!';
+            successDiv.style.display = 'block';
+        }
+
+        function displayResults(iterations, converged) {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+
+            iterations.forEach(iter => {
+                const row = document.createElement('tr');
+                const statusText = iter.converged ? '✓ Converged' : (iter.iteration === 9 ? '⊗ Max iterations' : '→ Continue');
+                const statusColor = iter.converged ? '#3c3' : (iter.iteration === 9 ? '#f93' : '#999');
+
+                row.innerHTML = `
+                    <td class="iteration-num">${iter.iteration}</td>
+                    <td>${iter.x.toFixed(8)}</td>
+                    <td>${iter.fx.toFixed(8)}</td>
+                    <td>${iter.error.toFixed(8)}</td>
+                    <td style="color: ${statusColor}; font-weight: bold;">${statusText}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            const finalIter = iterations[iterations.length - 1];
+            document.getElementById('finalResult').textContent = finalIter.x.toFixed(10);
+            document.getElementById('iterationCount').textContent = iterations.length;
+            document.getElementById('convergenceStatus').textContent = converged ? '✓ Converged' : '⊗ Did not converge within 10 iterations';
+
+            document.getElementById('resultsSection').classList.add('show');
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = '✗ ' + message;
+            errorDiv.style.display = 'block';
+        }
+
+        function resetForm() {
+            document.getElementById('coeffA').value = '1';
+            document.getElementById('coeffB').value = '-5';
+            document.getElementById('coeffC').value = '6';
+            document.getElementById('initialGuess').value = '2';
+            document.getElementById('resultsSection').classList.remove('show');
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        // Allow Enter key to solve
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                solveMatrix();
+            }
+        });
+    </script>
+</body>
+</html>
