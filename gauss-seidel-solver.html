@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gauss-Seidel Solver - Flexible Matrix Solver</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1em;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 5px solid #2196F3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #0c5aa0;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+
+        .size-selector {
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: auto auto;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .size-selector label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .size-selector select {
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+
+        .size-selector select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .matrix-input-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .matrix-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .matrix-grid-container {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+
+        .matrix-grid {
+            display: grid;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .matrix-row {
+            display: grid;
+            gap: 8px;
+        }
+
+        .matrix-input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9em;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            transition: border-color 0.3s ease;
+        }
+
+        .matrix-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .vector-input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9em;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            background: #f0f8ff;
+            transition: border-color 0.3s ease;
+        }
+
+        .vector-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            grid-column: 1 / -1;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .solve-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .solve-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .reset-btn {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .reset-btn:hover {
+            background: #d0d0d0;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 5px solid #c33;
+        }
+
+        .success-message {
+            background: #efe;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 5px solid #3c3;
+        }
+
+        .results-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            text-align: center;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9em;
+        }
+
+        tbody tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+
+        .iteration-num {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .summary-box {
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .summary-box p {
+            margin-bottom: 10px;
+        }
+
+        .summary-box strong {
+            color: #333;
+        }
+
+        .vector-display {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            white-space: pre;
+            line-height: 1.8;
+            overflow-x: auto;
+        }
+
+        .rearranged-equations {
+            background: #e7f3ff;
+            border-left: 5px solid #2196F3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            color: #0c5aa0;
+            font-size: 0.9em;
+            font-family: 'Courier New', monospace;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .rearranged-equations div {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .note {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 15px 0;
+            color: #856404;
+            font-size: 0.9em;
+        }
+
+        .settings-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+            grid-column: 1 / -1;
+        }
+
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .setting-group label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9em;
+        }
+
+        .setting-group input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .matrix-input-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .settings-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔢 Gauss-Seidel Iterative Solver</h1>
+        <p class="subtitle">Flexible Matrix Solver for Any Size (2x2, 3x3, 4x4, nxn)</p>
+
+        <div class="info-box">
+            <strong>About Gauss-Seidel Method:</strong> An iterative method to solve systems of linear equations Ax = b. 
+            It's useful for large sparse matrices and always converges for diagonally dominant matrices.
+            <div style="margin-top: 10px; font-size: 0.9em;">
+                <strong>Diagonal Dominance:</strong> For convergence, ensure |A[i][i]| > Σ|A[i][j]| for all i (where j ≠ i)
+            </div>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+        <div class="success-message" id="successMessage"></div>
+
+        <div class="input-section">
+            <div class="size-selector">
+                <label for="matrixSize">Matrix Size (nxn):</label>
+                <select id="matrixSize" onchange="updateMatrixSize()">
+                    <option value="2">2x2</option>
+                    <option value="3" selected>3x3</option>
+                    <option value="4">4x4</option>
+                    <option value="5">5x5</option>
+                    <option value="6">6x6</option>
+                </select>
+            </div>
+
+            <div class="settings-row">
+                <div class="setting-group">
+                    <label for="maxIterations">Max Iterations:</label>
+                    <input type="number" id="maxIterations" value="50" min="1" max="1000">
+                </div>
+                <div class="setting-group">
+                    <label for="tolerance">Tolerance (Convergence):</label>
+                    <input type="number" id="tolerance" value="0.000001" min="0.00000001" max="0.1" step="0.000001">
+                </div>
+            </div>
+
+            <div class="matrix-input-wrapper" id="matrixInputWrapper">
+                <!-- Matrix inputs will be generated here -->
+            </div>
+
+            <div class="button-group">
+                <button class="solve-btn" onclick="solve()">Solve System</button>
+                <button class="reset-btn" onclick="resetForm()">Reset</button>
+            </div>
+
+            <div class="note">
+                💡 <strong>Tip:</strong> If the solver doesn't converge, try rearranging equations to improve diagonal dominance.
+                Place the equation with the largest coefficient on the diagonal first.
+            </div>
+        </div>
+
+        <div class="rearranged-equations" id="rearrangedDisplay" style="display:none;">
+            <strong>Iterative Forms:</strong>
+            <div id="rearrangedEquations" style="margin-top: 8px;"></div>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <h2>Iteration Results</h2>
+            <div class="table-wrapper">
+                <table id="resultsTable">
+                    <thead>
+                        <tr id="tableHeader">
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="summary-box">
+                <p><strong>Final Solution:</strong></p>
+                <div class="vector-display" id="finalResult"></div>
+                <p style="margin-top: 15px;"><strong>Number of Iterations:</strong> <span id="iterationCount"></span></p>
+                <p><strong>Final Error:</strong> <span id="finalError"></span></p>
+                <p><strong>Convergence Status:</strong> <span id="convergenceStatus"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSize = 3;
+
+        function updateMatrixSize() {
+            currentSize = parseInt(document.getElementById('matrixSize').value);
+            generateMatrixInputs();
+            document.getElementById('resultsSection').classList.remove('show');
+            document.getElementById('rearrangedDisplay').style.display = 'none';
+        }
+
+        function generateMatrixInputs() {
+            const wrapper = document.getElementById('matrixInputWrapper');
+            const settingsRow = document.querySelector('.settings-row');
+            wrapper.innerHTML = '';
+
+            // Create matrix A input
+            const matrixSection = document.createElement('div');
+            matrixSection.className = 'matrix-section';
+            matrixSection.innerHTML = `<h3>Coefficient Matrix (A)</h3>`;
+
+            const gridContainer = document.createElement('div');
+            gridContainer.className = 'matrix-grid-container';
+            const matrixGrid = document.createElement('div');
+            matrixGrid.className = 'matrix-grid';
+            matrixGrid.id = 'matrixA';
+
+            // Set grid columns based on size
+            matrixGrid.style.gridTemplateColumns = `repeat(${currentSize}, 1fr)`;
+
+            for (let i = 0; i < currentSize; i++) {
+                for (let j = 0; j < currentSize; j++) {
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.className = 'matrix-input';
+                    input.placeholder = `A[${i}][${j}]`;
+                    input.step = '0.1';
+                    input.id = `A_${i}_${j}`;
+                    
+                    // Set default values for 3x3
+                    if (currentSize === 3) {
+                        const defaults = [
+                            [2, 4, 1],
+                            [3, -1, 2],
+                            [1, 1, 3]
+                        ];
+                        input.value = defaults[i][j];
+                    } else if (currentSize === 2) {
+                        const defaults = [
+                            [4, 3],
+                            [3, 4]
+                        ];
+                        input.value = defaults[i][j];
+                    }
+                    
+                    matrixGrid.appendChild(input);
+                }
+            }
+
+            gridContainer.appendChild(matrixGrid);
+            matrixSection.appendChild(gridContainer);
+            wrapper.appendChild(matrixSection);
+
+            // Create vector b input
+            const vectorSection = document.createElement('div');
+            vectorSection.className = 'matrix-section';
+            vectorSection.innerHTML = `<h3>Constants Vector (b)</h3>`;
+
+            const vectorContainer = document.createElement('div');
+            vectorContainer.className = 'matrix-grid-container';
+            const vectorGrid = document.createElement('div');
+            vectorGrid.className = 'matrix-grid';
+            vectorGrid.id = 'vectorB';
+
+            for (let i = 0; i < currentSize; i++) {
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.className = 'vector-input';
+                input.placeholder = `b[${i}]`;
+                input.step = '0.1';
+                input.id = `b_${i}`;
+                
+                // Set default values
+                if (currentSize === 3) {
+                    const defaults = [9, 8, 13];
+                    input.value = defaults[i];
+                } else if (currentSize === 2) {
+                    const defaults = [7, 7];
+                    input.value = defaults[i];
+                }
+                
+                vectorGrid.appendChild(input);
+            }
+
+            vectorContainer.appendChild(vectorGrid);
+            vectorSection.appendChild(vectorContainer);
+            wrapper.appendChild(vectorSection);
+        }
+
+        function getMatrixFromInputs() {
+            const A = Array(currentSize).fill(null).map(() => Array(currentSize).fill(0));
+            const b = Array(currentSize).fill(0);
+
+            for (let i = 0; i < currentSize; i++) {
+                for (let j = 0; j < currentSize; j++) {
+                    const input = document.getElementById(`A_${i}_${j}`);
+                    A[i][j] = parseFloat(input.value) || 0;
+                }
+                const input = document.getElementById(`b_${i}`);
+                b[i] = parseFloat(input.value) || 0;
+            }
+
+            return { A, b };
+        }
+
+        function generateIterativeForms(A, b) {
+            const forms = [];
+            const variables = ['x₀', 'x₁', 'x₂', 'x₃', 'x₄', 'x₅'];
+
+            for (let i = 0; i < currentSize; i++) {
+                if (Math.abs(A[i][i]) < 1e-10) {
+                    throw new Error(`Cannot solve for ${variables[i]} - coefficient is zero in equation ${i + 1}. Try rearranging equations.`);
+                }
+
+                let form = `${variables[i]}⁽ᵏ⁺¹⁾ = (${b[i].toFixed(4)}`;
+
+                for (let j = 0; j < currentSize; j++) {
+                    if (i !== j && Math.abs(A[i][j]) > 1e-10) {
+                        const sign = A[i][j] > 0 ? ' - ' : ' + ';
+                        form += `${sign}${Math.abs(A[i][j]).toFixed(4)}${variables[j]}`;
+                    }
+                }
+
+                form += `) / ${A[i][i].toFixed(4)}`;
+                forms.push(form);
+            }
+
+            return forms;
+        }
+
+        function gauss_seidel(A, b, maxIterations, tolerance) {
+            const n = A.length;
+            let x = Array(n).fill(0); // Initial guess
+            const iterations = [];
+
+            for (let k = 0; k < maxIterations; k++) {
+                const x_prev = [...x];
+
+                // Gauss-Seidel update
+                for (let i = 0; i < n; i++) {
+                    let sum = b[i];
+                    for (let j = 0; j < n; j++) {
+                        if (i !== j) {
+                            sum -= A[i][j] * x[j];
+                        }
+                    }
+                    x[i] = sum / A[i][i];
+                }
+
+                // Calculate error (Euclidean norm)
+                let error = 0;
+                for (let i = 0; i < n; i++) {
+                    error += Math.pow(x[i] - x_prev[i], 2);
+                }
+                error = Math.sqrt(error);
+
+                const isConverged = error < tolerance && k > 0;
+                iterations.push({
+                    iteration: k,
+                    x: [...x],
+                    error: error,
+                    converged: isConverged
+                });
+
+                if (isConverged) {
+                    break;
+                }
+            }
+
+            return { iterations, finalX: x };
+        }
+
+        function solve() {
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+
+            try {
+                const { A, b } = getMatrixFromInputs();
+                const maxIterations = parseInt(document.getElementById('maxIterations').value);
+                const tolerance = parseFloat(document.getElementById('tolerance').value);
+
+                // Validate input
+                for (let i = 0; i < currentSize; i++) {
+                    if (Math.abs(A[i][i]) < 1e-10) {
+                        throw new Error(`Diagonal element A[${i}][${i}] is zero or too small. Rearrange equations.`);
+                    }
+                }
+
+                // Generate iterative forms for display
+                const forms = generateIterativeForms(A, b);
+                const rearrangedDiv = document.getElementById('rearrangedDisplay');
+                const rearrangedEquations = document.getElementById('rearrangedEquations');
+                rearrangedEquations.innerHTML = forms.map(f => `<div>${f}</div>`).join('');
+                rearrangedDiv.style.display = 'block';
+
+                // Solve using Gauss-Seidel
+                const { iterations, finalX } = gauss_seidel(A, b, maxIterations, tolerance);
+
+                // Display results
+                displayResults(iterations, finalX);
+                successDiv.textContent = '✓ Calculation completed successfully!';
+                successDiv.style.display = 'block';
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        function displayResults(iterations, finalX) {
+            const tableBody = document.getElementById('tableBody');
+            const tableHeader = document.getElementById('tableHeader');
+
+            // Create header
+            tableHeader.innerHTML = `
+                <th>Iteration (k)</th>
+                ${Array(currentSize).fill(null).map((_, i) => `<th>x${i}</th>`).join('')}
+                <th>Error</th>
+                <th>Status</th>
+            `;
+
+            tableBody.innerHTML = '';
+
+            iterations.forEach(iter => {
+                const row = document.createElement('tr');
+                const statusText = iter.converged ? '✓ Converged' : 
+                                  (iter.iteration === iterations.length - 1 ? '⊗ Max iterations' : '→ Continue');
+                const statusColor = iter.converged ? '#3c3' : 
+                                   (iter.iteration === iterations.length - 1 ? '#f93' : '#999');
+
+                let cellsHTML = `<td class="iteration-num">${iter.iteration}</td>`;
+                for (let i = 0; i < currentSize; i++) {
+                    cellsHTML += `<td>${iter.x[i].toFixed(8)}</td>`;
+                }
+                cellsHTML += `<td>${iter.error.toFixed(10)}</td>
+                            <td style="color: ${statusColor}; font-weight: bold;">${statusText}</td>`;
+                
+                row.innerHTML = cellsHTML;
+                tableBody.appendChild(row);
+            });
+
+            const finalIter = iterations[iterations.length - 1];
+            const solutionText = Array(currentSize).fill(null)
+                .map((_, i) => `x${i} = ${finalX[i].toFixed(10)}`)
+                .join('\n');
+
+            document.getElementById('finalResult').textContent = solutionText;
+            document.getElementById('iterationCount').textContent = iterations.length;
+            document.getElementById('finalError').textContent = finalIter.error.toFixed(10);
+            
+            const converged = iterations.some(i => i.converged);
+            document.getElementById('convergenceStatus').textContent = 
+                converged ? '✓ Converged' : `⊗ Did not converge within ${iterations.length} iterations`;
+
+            document.getElementById('resultsSection').classList.add('show');
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = '✗ ' + message;
+            errorDiv.style.display = 'block';
+            document.getElementById('rearrangedDisplay').style.display = 'none';
+        }
+
+        function resetForm() {
+            generateMatrixInputs();
+            document.getElementById('resultsSection').classList.remove('show');
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+            document.getElementById('rearrangedDisplay').style.display = 'none';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            generateMatrixInputs();
+        });
+
+        // Allow Ctrl+Enter to solve
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                solve();
+            }
+        });
+    </script>
+</body>
+</html>
