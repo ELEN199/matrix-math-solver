@@ -401,7 +401,7 @@
             <div class="settings-row">
                 <div class="setting-group">
                     <label for="maxIterations">Max Iterations:</label>
-                    <input type="number" id="maxIterations" value="50" min="1" max="1000">
+                    <input type="number" id="maxIterations" value="10" min="1" max="10">
                 </div>
                 <div class="setting-group">
                     <label for="tolerance">Tolerance (Convergence):</label>
@@ -591,6 +591,27 @@
             return forms;
         }
 
+        // Check strict diagonal dominance
+        function checkDiagonalDominance(A) {
+            const n = A.length;
+            const violations = [];
+
+            for (let i = 0; i < n; i++) {
+                let rowSum = 0;
+                for (let j = 0; j < n; j++) {
+                    if (j !== i) rowSum += Math.abs(A[i][j]);
+                }
+                if (Math.abs(A[i][i]) <= rowSum) {
+                    violations.push(i);
+                }
+            }
+
+            return {
+                dominant: violations.length === 0,
+                violations
+            };
+        }
+
         function gauss_seidel(A, b, maxIterations, tolerance) {
             const n = A.length;
             let x = Array(n).fill(0); // Initial guess
@@ -641,14 +662,27 @@
 
             try {
                 const { A, b } = getMatrixFromInputs();
-                const maxIterations = parseInt(document.getElementById('maxIterations').value);
+                let maxIterations = parseInt(document.getElementById('maxIterations').value);
                 const tolerance = parseFloat(document.getElementById('tolerance').value);
 
-                // Validate input
+                // Enforce maximum of 10 iterations
+                if (!Number.isFinite(maxIterations) || maxIterations < 1) maxIterations = 1;
+                if (maxIterations > 10) {
+                    maxIterations = 10;
+                }
+
+                // Validate diagonal elements
                 for (let i = 0; i < currentSize; i++) {
                     if (Math.abs(A[i][i]) < 1e-10) {
                         throw new Error(`Diagonal element A[${i}][${i}] is zero or too small. Rearrange equations.`);
                     }
+                }
+
+                // Check diagonal dominance and stop if not strictly dominant
+                const diagCheck = checkDiagonalDominance(A);
+                if (!diagCheck.dominant) {
+                    const rows = diagCheck.violations.map(i => (i + 1)).join(', ');
+                    throw new Error(`Matrix is not strictly diagonally dominant. Violating row(s): ${rows}. Try rearranging equations to improve diagonal dominance.`);
                 }
 
                 // Generate iterative forms for display
